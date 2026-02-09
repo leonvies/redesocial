@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZU-NO Super App - All-in-One</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        .animate-fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .active-blue { background-color: #2563eb !important; color: white !important; }
+        .active-green { background-color: #22c55e !important; color: white !important; }
+        .active-dark { background-color: #0f172a !important; color: white !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 transition-colors duration-300">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 bg-white border-b z-40 px-4 py-2 shadow-sm">
+        <div class="max-w-7xl mx-auto flex items-center gap-4">
+            <div class="text-2xl font-black flex items-center hidden md:flex cursor-pointer" onclick="setTab('feed')">
+                <span class="text-blue-600">ZU</span><span class="text-green-500">-</span><span class="text-green-500">NO</span>
+            </div>
+            
+            <div class="flex-1 relative">
+                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4"></i>
+                <input type="text" placeholder="Procurar produtos, CNPJs ou empresas..." class="w-full bg-gray-100 border-none rounded-full py-2 pl-10 pr-4 focus:ring-2 focus:ring-blue-600 transition-all text-sm outline-none">
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleAdminMode()" id="admin-toggle" class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 hover:bg-slate-50 transition-all text-[10px] font-black uppercase tracking-widest text-slate-500">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span id="admin-text">Modo ADM</span>
+                </button>
+
+                <button class="relative p-2 hover:bg-gray-100 rounded-full transition-colors">
+                    <i data-lucide="bell" class="text-slate-600 w-5 h-5"></i>
+                    <span class="absolute top-1 right-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center border-2 border-white">3</span>
+                </button>
+                <button onclick="toggleCart()" class="relative p-2 bg-green-50 text-green-600 hover:bg-green-100 rounded-full transition-colors">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span id="cart-count" class="absolute -top-1 -right-1 bg-blue-600 text-white text-[10px] w-4 h-4 rounded-full hidden items-center justify-center border-2 border-white">0</span>
+                </button>
+                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop" class="w-8 h-8 rounded-full border-2 border-blue-500 hidden md:block object-cover" alt="Perfil">
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-6 p-0 md:p-6">
+        
+        <!-- Sidebar Esquerda -->
+        <aside class="hidden lg:flex flex-col w-64 space-y-4 h-fit sticky top-20">
+            <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                <div id="profile-banner" class="h-16 bg-gradient-to-r from-blue-600 to-green-500"></div>
+                <div class="px-4 pb-4 -mt-8 flex flex-col items-center text-center">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop" class="w-16 h-16 rounded-xl border-4 border-white bg-white mb-2 object-cover" alt="Perfil">
+                    <div class="flex items-center gap-1">
+                        <h3 class="font-bold text-lg leading-tight">Ricardo Almeida</h3>
+                        <i data-lucide="shield-check" class="text-blue-500 w-4 h-4"></i>
+                    </div>
+                    <p id="profile-role" class="text-[10px] text-blue-600 font-bold uppercase tracking-widest mt-1">Empresário | ZU-ID Verificado</p>
+                    <div class="w-full border-t my-4 border-slate-100"></div>
+                    <div class="flex flex-col w-full gap-2">
+                        <div class="w-full flex justify-between text-[10px] text-gray-500 px-2 uppercase font-bold text-left">
+                            <span>Score B2B</span>
+                            <span class="text-green-600">9.2 / 10</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-1 rounded-full overflow-hidden mx-2">
+                            <div class="bg-green-500 h-full w-[92%]"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <nav id="desktop-nav" class="bg-white rounded-xl shadow-sm border p-2 flex flex-col gap-1"></nav>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <main id="main-content" class="flex-1 min-w-0 px-4 md:px-0"></main>
+
+        <!-- Sidebar Direita -->
+        <aside class="hidden xl:flex flex-col w-80 space-y-4 h-fit sticky top-20" id="right-sidebar">
+            <div class="bg-white rounded-xl shadow-sm border p-4">
+                <h3 class="font-bold flex items-center gap-2 mb-4 text-blue-600 uppercase text-xs tracking-widest">
+                    <i data-lucide="trending-up" class="w-4 h-4"></i> Tendências
+                </h3>
+                <ul class="space-y-4" id="trends-list"></ul>
+            </div>
+            <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl shadow-lg p-5 text-white">
+                <h3 class="font-bold text-[10px] uppercase tracking-widest mb-2">Publicidade Corporativa</h3>
+                <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400" class="w-full h-24 object-cover rounded-lg mb-3">
+                <p class="text-[11px] text-slate-300 mb-4 leading-relaxed">Promova a sua empresa para 8 milhões de decisores no ecossistema ZU-NO.</p>
+                <button class="w-full py-2 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest">Anunciar Agora</button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Navegação Mobile -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around py-3 z-50 shadow-lg" id="mobile-nav"></nav>
+
+    <!-- Modal Carrinho -->
+    <div id="cart-modal" class="fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-sm hidden justify-end">
+        <div class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300" id="cart-panel">
+            <div class="p-4 border-b flex justify-between items-center bg-blue-600 text-white font-black">
+                <span class="flex items-center gap-2 text-sm"><i data-lucide="shopping-cart" class="w-5 h-5"></i> CESTO ZU-NO</span>
+                <button onclick="toggleCart()" class="text-2xl leading-none">&times;</button>
+            </div>
+            <div class="flex-1 p-4 overflow-y-auto" id="cart-items"></div>
+            <div class="p-6 border-t bg-slate-50" id="cart-footer"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- BASE DE DADOS (Restaurada e Completa) ---
+        let activeTab = 'business';
+        let cart = [];
+        let isAdminMode = false;
+
+        const navItems = [
+            { id: 'feed', label: 'ZU Feed', icon: 'home', color: 'blue' },
+            { id: 'shop', label: 'NO Shop', icon: 'shopping-bag', color: 'green' },
+            { id: 'business', label: 'Business Hub', icon: 'handshake', color: 'dark' },
+            { id: 'video', label: 'Shorts', icon: 'play-circle', color: 'blue' },
+            { id: 'network', label: 'Conexões', icon: 'users', color: 'green' }
+        ];
+
+        const socialPosts = [
+            { id: 1, author: "Carlos Mendes", role: "CTO na TechGlobal", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150", content: "Orgulho em anunciar a nossa infraestrutura ZU-NO Cloud. 🚀", image: "https://images.unsplash.com/photo-1551434678-e076c223a692?w=800" },
+            { id: 2, author: "Juliana Silva", role: "Digital Nomad", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150", content: "A trabalhar de Bali com a logística ZU-NO. 🌴✨", image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800" }
+        ];
+
+        // 20 Oportunidades B2B
+        const b2bOpportunities = [
+            { id: 501, company: "Logística Verde S.A.", entrepreneur: "Ricardo Santos", cnpj: "12.345.678/0001-90", type: "Busca Parceria", title: "Expansão de Frota Elétrica", description: "Buscamos infraestrutura de carregamento para contrato de 24 meses.", avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=150" },
+            { id: 502, company: "Inovação Azul Ltda", entrepreneur: "Helena Costa", cnpj: "98.765.432/0001-10", type: "Investimento", title: "Série A - IA Varejo", description: "Buscamos aporte de $2M para expansão global.", avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150" },
+            { id: 503, company: "BioEnergy Tech", entrepreneur: "Marcos Lima", cnpj: "45.123.890/0001-55", type: "Parceria", title: "Painéis Solares Eco", description: "Oferecemos tecnologia para construtoras sustentáveis.", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150" },
+            { id: 504, company: "SmartStore Global", entrepreneur: "Sofia Martins", cnpj: "21.987.654/0001-88", type: "Busca Parceria", title: "Gateway Transfronteiriço", description: "E-commerce busca fintech para solução de pagamentos.", avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150" },
+            { id: 505, company: "DataVantage AI", entrepreneur: "André Oliveira", cnpj: "33.444.555/0001-22", type: "Investimento", title: "Big Data Agro", description: "Buscamos investidores anjo para finalizar MVP agrícola.", avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150" },
+            { id: 506, company: "GreenPack Indústria", entrepreneur: "Beatriz Silva", cnpj: "10.222.333/0001-44", type: "Oferece Parceria", title: "Embalagens Biodegradáveis", description: "Atendimento a grandes redes com selo NO-Verde.", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150" },
+            { id: 507, company: "SolarHub Infra", entrepreneur: "João Ferreira", cnpj: "09.876.543/0002-11", type: "Busca Parceria", title: "Terrenos para Usinas", description: "Buscamos proprietários rurais para arrendamento.", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150" },
+            { id: 508, company: "RetailSync", entrepreneur: "Cláudia Ramos", cnpj: "88.777.666/0001-99", type: "Investimento", title: "Expansão Omni Série B", description: "Buscamos capital institucional para aquisição local.", avatar: "https://images.unsplash.com/photo-1554151228-14d9def656e4?w=150" },
+            { id: 509, company: "FinTechEdge", entrepreneur: "Paulo Souza", cnpj: "11.111.222/0001-33", type: "Parceria", title: "White Label Banking", description: "Tecnologia para empresas lançarem cartões próprios.", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150" },
+            { id: 510, company: "AgroInov Drones", entrepreneur: "Fernanda Dias", cnpj: "22.333.444/0001-00", type: "Busca Parceria", title: "Representação na UE", description: "Fabricante busca parceiros para o mercado Europeu.", avatar: "https://images.unsplash.com/photo-1598550874175-4d0fe4a2c90d?w=150" },
+            { id: 511, company: "CyberGuard", entrepreneur: "Roberto Rocha", cnpj: "44.555.666/0001-77", type: "Investimento", title: "Segurança PMEs", description: "SaaS em nuvem buscando capital para escala.", avatar: "https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=150" },
+            { id: 512, company: "BuildRight", entrepreneur: "Luísa Neto", cnpj: "55.666.777/0001-66", type: "Parceria", title: "Habitação Popular JV", description: "Buscamos parceiros financeiros para obras aprovadas.", avatar: "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?w=150" },
+            { id: 513, company: "MarketPro", entrepreneur: "Gustavo Vaz", cnpj: "77.888.999/0001-55", type: "Parceria", title: "Cross-Marketing Lojistas", description: "Campanhas conjuntas para o ecossistema ZU-NO.", avatar: "https://images.unsplash.com/photo-1492562080023-ab3dbdf5bb3e?w=150" },
+            { id: 514, company: "HealthTech AI", entrepreneur: "Patrícia Gomes", cnpj: "99.000.111/0001-44", type: "Investimento", title: "Telemedicina Série C", description: "Líder regional buscando consolidação final.", avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150" },
+            { id: 515, company: "EcoFashion", entrepreneur: "Tiago Alves", cnpj: "00.111.222/0001-33", type: "Oferece Parceria", title: "Tecidos Orgânicos Atacado", description: "Algodão certificado e fibras de bambu premium.", avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150" },
+            { id: 516, company: "EduDigital", entrepreneur: "Mônica Lopes", cnpj: "12.233.444/0001-22", type: "Parceria", title: "Co-produção Técnica", description: "Busca de especialistas para trilhas de aprendizado.", avatar: "https://images.unsplash.com/photo-1554151228-14d9def656e4?w=150" },
+            { id: 517, company: "SwiftCargo", entrepreneur: "Diogo Pires", cnpj: "33.444.555/0001-11", type: "Parceria", title: "Logística Last-Mile", description: "Integração via API em portos e aeroportos.", avatar: "https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=150" },
+            { id: 518, company: "CleanWater", entrepreneur: "Raquel Cruz", cnpj: "55.666.777/0001-00", type: "Parceria", title: "Reuso Industrial", description: "Implementação com financiamento NO-Green.", avatar: "https://images.unsplash.com/photo-1548142813-c348350df52b?w=150" },
+            { id: 519, company: "ArtisanConnect", entrepreneur: "Lucas Meira", cnpj: "77.888.999/0001-88", type: "Investimento", title: "Luxo Scale-up", description: "Captação para marketing e logística premium.", avatar: "https://images.unsplash.com/photo-1504257432389-52343af06ae3?w=150" },
+            { id: 520, company: "DeepInsight", entrepreneur: "Camila Barbosa", cnpj: "99.000.111/0001-77", type: "Parceria", title: "Consultoria Dados", description: "Governança e conformidade bancária corporativa.", avatar: "https://images.unsplash.com/photo-1567532900872-f4e95dee003d?w=150" }
+        ];
+
+        // 20 Produtos NO Shop
+        const productsList = [
+            { id: 101, name: "Smartphone NextGen Z5", price: 899.00, rating: 4.8, sales: "15k+", image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500", vendor: "NextGen", shipping: "Free Shipping" },
+            { id: 102, name: "Monitor Gamer 34\"", price: 450.00, rating: 4.9, sales: "2k+", image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=500", vendor: "Alibaba Global", shipping: "Fast Delivery" },
+            { id: 103, name: "Cadeira Ergonómica Pro", price: 299.00, rating: 4.7, sales: "800+", image: "https://images.unsplash.com/photo-1505797149-43b0ad7664a3?w=500", vendor: "Office Sol", shipping: "ZU-NO Full" },
+            { id: 104, name: "Solar Power Bank", price: 49.99, rating: 4.5, sales: "5k+", image: "https://images.unsplash.com/photo-1619441207978-3d326c46e2c9?w=500", vendor: "EcoCharge", shipping: "NO-Eco" },
+            { id: 105, name: "MacBook Pro M3", price: 1999.00, rating: 5.0, sales: "1k+", image: "https://images.unsplash.com/photo-1517336714467-d13a863b17e9?w=500", vendor: "Premium Tech", shipping: "Free" },
+            { id: 106, name: "Drone 4K Pro", price: 1200.00, rating: 4.9, sales: "150+", image: "https://images.unsplash.com/photo-1507582020474-9a35b7d455d9?w=500", vendor: "SkyView", shipping: "Insured" },
+            { id: 107, name: "Trotinete CityPlus", price: 550.00, rating: 4.6, sales: "400+", image: "https://images.unsplash.com/photo-1558191053-8edcb01e1da3?w=500", vendor: "UrbanMob", shipping: "Heavy" },
+            { id: 108, name: "Smart Security Kit", price: 350.00, rating: 4.5, sales: "900+", image: "https://images.unsplash.com/photo-1558002038-1055907df827?w=500", vendor: "SafeHouse", shipping: "Fast" },
+            { id: 109, name: "Máquina Café Pro", price: 180.00, rating: 4.7, sales: "2k+", image: "https://images.unsplash.com/photo-1520970014086-2208d157c9e2?w=500", vendor: "BaristaHub", shipping: "Free" },
+            { id: 110, name: "Hoodie Orgânico", price: 65.00, rating: 4.7, sales: "2.3k+", image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=500", vendor: "PureWear", shipping: "NO-Eco" },
+            { id: 111, name: "Aspirador Robot", price: 300.00, rating: 4.6, sales: "4k+", image: "https://images.unsplash.com/photo-1589131497232-094723049103?w=500", vendor: "CleanHome", shipping: "ZU-NO Full" },
+            { id: 112, name: "Tablet Design", price: 450.00, rating: 4.8, sales: "600+", image: "https://images.unsplash.com/photo-1563132337-f159f484226c?w=500", vendor: "ArtTech", shipping: "Insured" },
+            { id: 113, name: "Running Z-Speed", price: 110.00, rating: 4.8, sales: "8k+", image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500", vendor: "Z-Sports", shipping: "ZU-NO Full" },
+            { id: 114, name: "Projetor 1080p", price: 220.00, rating: 4.3, sales: "1.5k+", image: "https://images.unsplash.com/photo-1535016120720-40c646bebbdc?w=500", vendor: "CinemaAny", shipping: "Fast" },
+            { id: 115, name: "Mochila Tech", price: 85.00, rating: 4.7, sales: "3.5k+", image: "https://images.unsplash.com/photo-1553062407-98eeb94c6a62?w=500", vendor: "NomadGear", shipping: "ZU-NO Full" },
+            { id: 116, name: "Lâmpada Smart", price: 35.00, rating: 4.6, sales: "20k+", image: "https://images.unsplash.com/photo-1550985543-f47f38aee65e?w=500", vendor: "SmartLight", shipping: "Fast" },
+            { id: 117, name: "Teclado RGB", price: 120.00, rating: 4.8, sales: "3k+", image: "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=500", vendor: "KeyMaster", shipping: "Fast" },
+            { id: 118, name: "Auscultadores Pro", price: 250.00, rating: 4.9, sales: "10k+", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500", vendor: "AudioPro", shipping: "ZU-NO Full" },
+            { id: 119, name: "Portátil Gaming", price: 1500.00, rating: 4.9, sales: "300+", image: "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=500", vendor: "GamerPro", shipping: "Free" },
+            { id: 120, name: "Relógio Bambu", price: 75.00, rating: 4.4, sales: "1.2k+", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500", vendor: "NatureTime", shipping: "NO-Eco" }
+        ];
+
+        // --- MODO ADMINISTRATIVO ---
+        function toggleAdminMode() {
+            isAdminMode = !isAdminMode;
+            const btn = document.getElementById('admin-toggle');
+            const text = document.getElementById('admin-text');
+            const role = document.getElementById('profile-role');
+            const sidebarRight = document.getElementById('right-sidebar');
+
+            if (isAdminMode) {
+                btn.classList.add('bg-slate-900', 'text-white', 'border-slate-900');
+                text.innerText = 'Sair do ADM';
+                role.innerText = 'Dono da Rede ZU-NO';
+                sidebarRight.classList.add('hidden');
+                activeTab = 'admin';
+            } else {
+                btn.classList.remove('bg-slate-900', 'text-white', 'border-slate-900');
+                text.innerText = 'Modo ADM';
+                role.innerText = 'Empresário | ZU-ID Verificado';
+                sidebarRight.classList.remove('hidden');
+                activeTab = 'business';
+            }
+            render();
+            lucide.createIcons();
+        }
+
+        // --- NAVEGAÇÃO ---
+        function setTab(tabId) {
+            activeTab = tabId;
+            render();
+            window.scrollTo(0, 0);
+        }
+
+        // --- CARRINHO ---
+        function addToCart(productId) {
+            const product = productsList.find(p => p.id === productId);
+            cart.push({ ...product, cartId: Date.now() });
+            updateCartUI();
+        }
+
+        function removeFromCart(cartId) {
+            cart = cart.filter(item => item.cartId !== cartId);
+            updateCartUI();
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            const panel = document.getElementById('cart-panel');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden'); modal.classList.add('flex');
+                setTimeout(() => panel.classList.remove('translate-x-full'), 10);
+            } else {
+                panel.classList.add('translate-x-full');
+                setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 300);
+            }
+        }
+
+        function updateCartUI() {
+            const count = document.getElementById('cart-count');
+            const items = document.getElementById('cart-items');
+            const footer = document.getElementById('cart-footer');
+            if (cart.length > 0) { 
+                count.innerText = cart.length; 
+                count.classList.remove('hidden'); 
+                count.classList.add('flex'); 
+            } else { 
+                count.classList.add('hidden'); 
+                count.classList.remove('flex'); 
+            }
+            if (cart.length === 0) {
+                items.innerHTML = '<div class="text-center text-slate-400 mt-20 italic">O seu cesto está vazio.</div>';
+                footer.innerHTML = '';
+            } else {
+                items.innerHTML = cart.map(item => `
+                    <div class="flex gap-4 border-b pb-4 items-center animate-fade-in">
+                        <img src="${item.image}" class="w-12 h-12 rounded object-cover border" alt="prod">
+                        <div class="flex-1"><p class="font-bold text-xs text-slate-800">${item.name}</p><p class="text-blue-600 font-black">$${item.price.toFixed(2)}</p></div>
+                        <button onclick="removeFromCart(${item.cartId})" class="text-red-500 text-[10px] font-bold">Remover</button>
+                    </div>
+                `).join('');
+                const total = cart.reduce((acc, item) => acc + item.price, 0);
+                footer.innerHTML = `<div class="text-right"><p class="text-xs text-slate-400 uppercase font-bold">Total</p><p class="text-xl font-black text-slate-900">$${total.toFixed(2)}</p><button class="w-full mt-4 bg-blue-600 text-white py-3 rounded-xl font-bold uppercase text-xs">Finalizar em USD</button></div>`;
+            }
+            lucide.createIcons();
+        }
+
+        // --- RENDERIZAÇÃO ---
+        function render() {
+            renderNav();
+            renderMain();
+            renderTrends();
+            lucide.createIcons();
+        }
+
+        function renderNav() {
+            const desktopNav = document.getElementById('desktop-nav');
+            const mobileNav = document.getElementById('mobile-nav');
+            
+            if (isAdminMode) {
+                const adminMenu = [
+                    { id: 'admin', label: 'Dashboard Geral', icon: 'layout-dashboard' },
+                    { id: 'revenue', label: 'Finanças ZU-NO', icon: 'dollar-sign' },
+                    { id: 'users', label: 'Utilizadores', icon: 'users' },
+                    { id: 'ads', label: 'Ads Manager', icon: 'zap' },
+                    { id: 'settings', label: 'Definições', icon: 'settings' }
+                ];
+                desktopNav.innerHTML = adminMenu.map(item => `
+                    <button onclick="setTab('${item.id}')" class="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-bold transition-all ${activeTab === item.id ? 'active-dark' : 'text-slate-600 hover:bg-slate-100'}">
+                        <i data-lucide="${item.icon}" class="w-5 h-5"></i> ${item.label}
+                    </button>
+                `).join('');
+            } else {
+                desktopNav.innerHTML = navItems.map(item => {
+                    const active = activeTab === item.id;
+                    let c = active ? (item.color === 'blue' ? 'active-blue' : (item.color === 'green' ? 'active-green' : 'active-dark')) : 'text-slate-600 hover:bg-slate-100';
+                    return `<button onclick="setTab('${item.id}')" class="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-sm font-bold transition-all ${c}"><i data-lucide="${item.icon}" class="w-5 h-5"></i> ${item.label}</button>`;
+                }).join('');
+            }
+            
+            mobileNav.innerHTML = navItems.map(item => `<button onclick="setTab('${item.id}')" class="p-2 transition-all ${activeTab === item.id ? 'text-blue-600 scale-125' : 'text-slate-400'}"><i data-lucide="${item.icon}" class="w-6 h-6"></i></button>`).join('');
+        }
+
+        function renderMain() {
+            const main = document.getElementById('main-content');
+            
+            if (activeTab === 'admin') {
+                main.innerHTML = `
+                    <div class="space-y-6 animate-fade-in">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-white p-6 rounded-2xl border shadow-sm">
+                                <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Receita Total</p>
+                                <h2 class="text-3xl font-black text-slate-900">$2.458.300</h2>
+                                <p class="text-[10px] font-bold text-green-500 mt-2 flex items-center gap-1"><i data-lucide="trending-up" class="w-3 h-3"></i> +12.4%</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl border shadow-sm">
+                                <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Média Mensal Ads</p>
+                                <h2 class="text-3xl font-black text-slate-900">$737k</h2>
+                                <p class="text-[10px] font-bold text-blue-500 mt-2 flex items-center gap-1"><i data-lucide="zap" class="w-3 h-3"></i> Alta Estabilidade</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl border shadow-sm">
+                                <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Novos CNPJs</p>
+                                <h2 class="text-3xl font-black text-slate-900">428</h2>
+                                <p class="text-[10px] font-bold text-slate-400 mt-2">Últimas 24 horas</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl border shadow-sm">
+                            <h3 class="font-black text-xs uppercase text-slate-500 mb-6 tracking-widest">Origem das Receitas (Simulado)</h3>
+                            <div class="space-y-5">
+                                ${renderAdminBar("NO Shop (Comissões)", 45, "green")}
+                                ${renderAdminBar("Meta-Ads (Publicidade)", 30, "blue")}
+                                ${renderAdminBar("Assinaturas B2B", 15, "slate")}
+                                ${renderAdminBar("Logística ZU-NO Full", 10, "blue-light")}
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border overflow-hidden">
+                            <div class="p-4 bg-slate-50 border-b flex justify-between items-center">
+                                <h3 class="font-black text-[10px] uppercase text-slate-500">Logs de Transações Reais</h3>
+                            </div>
+                            <div class="divide-y text-[11px]">
+                                <div class="p-3 flex gap-3 items-center"><div class="w-1.5 h-1.5 rounded-full bg-green-500"></div><p><b>VENDA:</b> $1999.00 (Premium Tech) -> Comissão: $199.90</p></div>
+                                <div class="p-3 flex gap-3 items-center"><div class="w-1.5 h-1.5 rounded-full bg-blue-500"></div><p><b>ASSINATURA:</b> CyberGuard validou CNPJ Silver.</p></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (activeTab === 'business') {
+                main.innerHTML = `
+                    <div class="space-y-6 animate-fade-in">
+                        <div class="bg-slate-900 rounded-2xl p-6 text-white relative overflow-hidden shadow-2xl">
+                            <div class="relative z-10">
+                                <span class="bg-blue-600 text-[9px] px-2 py-1 rounded-full font-black uppercase">Hub Empresarial Elite</span>
+                                <h2 class="text-4xl font-black italic mt-2">ZU-NO <span class="text-blue-500">Business</span></h2>
+                                <p class="text-slate-400 text-sm mt-3 max-w-lg font-light">Conecte-se com 8 milhões de decisores. Parcerias, investimentos e atacado.</p>
+                            </div>
+                            <i data-lucide="handshake" class="absolute -right-10 -bottom-10 text-white/5 w-60 h-60 rotate-12"></i>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pb-8">
+                            ${b2bOpportunities.map(opp => `
+                                <div class="bg-white border rounded-2xl p-5 hover:border-blue-400 transition-all shadow-sm group">
+                                    <div class="flex justify-between items-start mb-4">
+                                        <div class="flex gap-3">
+                                            <img src="${opp.avatar}" class="w-12 h-12 rounded-lg object-cover border" alt="A">
+                                            <div>
+                                                <h4 class="font-black text-sm text-slate-800 group-hover:text-blue-600 transition-colors">${opp.company}</h4>
+                                                <p class="text-[10px] text-slate-500 font-bold">${opp.entrepreneur}</p>
+                                                <p class="text-[8px] text-slate-400 font-mono mt-1">${opp.cnpj}</p>
+                                            </div>
+                                        </div>
+                                        <span class="text-[8px] font-black uppercase tracking-widest px-2 py-1 rounded ${opp.type === 'Investimento' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}">${opp.type}</span>
+                                    </div>
+                                    <h5 class="font-bold text-xs text-slate-800 mb-1 leading-snug italic border-l-2 border-blue-500 pl-2">${opp.title}</h5>
+                                    <p class="text-[11px] text-slate-500 leading-relaxed line-clamp-2">${opp.description}</p>
+                                    <button class="w-full mt-4 py-2 bg-slate-900 text-white rounded-lg text-[9px] font-black uppercase tracking-widest hover:bg-blue-600 transition-all">Ver Proposta</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (activeTab === 'shop') {
+                main.innerHTML = `
+                    <div class="space-y-6 animate-fade-in pb-8">
+                        <div class="bg-gradient-to-r from-blue-600 via-blue-500 to-green-500 rounded-2xl p-6 text-white relative overflow-hidden flex items-center">
+                            <div class="relative z-10 flex-1">
+                                <span class="bg-yellow-400 text-blue-900 text-[10px] font-black px-2 py-1 rounded uppercase">USD Global Shop</span>
+                                <h2 class="text-3xl font-black mt-2 leading-tight italic">NO <span class="text-green-300">Marketplace</span></h2>
+                                <p class="text-sm text-blue-50 mt-1 max-w-sm">Logística ZU-NO garantida.</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            ${productsList.map(prod => `
+                                <div class="bg-white border rounded-xl overflow-hidden hover:shadow-lg transition-all group relative">
+                                    <div class="aspect-square relative overflow-hidden bg-slate-50">
+                                        <img src="${prod.image}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                        <button onclick="addToCart(${prod.id})" class="absolute bottom-2 right-2 bg-gradient-to-br from-blue-600 to-green-500 text-white p-2 rounded-full shadow-lg translate-y-12 group-hover:translate-y-0 transition-transform">
+                                            <i data-lucide="plus-square" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                    <div class="p-2.5">
+                                        <p class="text-blue-600 font-black text-sm italic">$${prod.price.toFixed(2)}</p>
+                                        <h4 class="text-[10px] text-slate-600 line-clamp-2 min-h-[2rem] mt-1 font-medium leading-tight">${prod.name}</h4>
+                                        <div class="flex justify-between items-center mt-2 text-[7px] font-bold text-slate-400">
+                                            <span>${prod.vendor}</span>
+                                            <span class="text-green-600 italic"><i data-lucide="truck" class="w-2.5 h-2.5 inline"></i> ${prod.shipping}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (activeTab === 'feed') {
+                main.innerHTML = `
+                    <div class="space-y-4 animate-fade-in pb-8">
+                        <div class="bg-white p-4 border rounded-xl shadow-sm flex gap-4 overflow-x-auto scrollbar-hide">
+                            <div class="flex flex-col items-center gap-1 flex-shrink-0 cursor-pointer">
+                                <div class="p-0.5 rounded-full border-2 border-blue-500"><img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100" class="w-12 h-12 rounded-full object-cover border-2 border-white"></div>
+                                <span class="text-[9px] font-medium text-slate-600">O Teu Dia</span>
+                            </div>
+                        </div>
+                        ${socialPosts.map(post => `
+                            <article class="bg-white border rounded-xl shadow-sm overflow-hidden mb-4">
+                                <div class="p-4 flex gap-3">
+                                    <img src="${post.avatar}" class="w-10 h-10 rounded-lg object-cover" alt="A">
+                                    <div class="flex-1">
+                                        <h4 class="font-bold text-xs">${post.author} <i data-lucide="check-circle-2" class="w-3 h-3 inline text-blue-500 fill-blue-500 text-white"></i></h4>
+                                        <p class="text-[9px] text-slate-400 uppercase font-black">${post.role}</p>
+                                    </div>
+                                    <i data-lucide="more-horizontal" class="text-slate-300"></i>
+                                </div>
+                                <div class="px-4 pb-3"><p class="text-sm text-slate-700 font-light leading-relaxed">${post.content}</p></div>
+                                <img src="${post.image}" class="w-full aspect-video object-cover">
+                                <div class="p-2 border-t flex justify-around text-slate-400 text-[10px] font-bold">
+                                    <button class="flex items-center gap-1"><i data-lucide="heart" class="w-4 h-4"></i> Gostar</button>
+                                    <button class="flex items-center gap-1"><i data-lucide="message-circle" class="w-4 h-4"></i> Comentar</button>
+                                    <button class="flex items-center gap-1"><i data-lucide="share-2" class="w-4 h-4"></i> Partilhar</button>
+                                </div>
+                            </article>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (activeTab === 'video') {
+                main.innerHTML = `
+                    <div class="max-w-md mx-auto aspect-[9/16] bg-black rounded-3xl relative overflow-hidden shadow-2xl border-4 border-slate-900 animate-fade-in">
+                        <img src="https://images.unsplash.com/photo-1516116216624-53e697fedbea?w=600" class="w-full h-full object-cover opacity-80">
+                        <div class="absolute inset-0 bg-gradient-to-t from-blue-900/90 via-transparent to-black/20"></div>
+                        <div class="absolute bottom-6 left-4 right-14 text-white">
+                            <div class="flex items-center gap-2 mb-2"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50" class="w-8 h-8 rounded-full border border-white"><p class="font-bold text-sm">@carlos_mendes</p></div>
+                            <p class="text-xs font-light">Inovação em infraestrutura B2B na rede ZU-NO. 💙💚 #Shorts</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                main.innerHTML = `<div class="p-20 text-center text-slate-400 italic">Módulo em desenvolvimento para ${activeTab}...</div>`;
+            }
+        }
+
+        function renderAdminBar(label, percent, color) {
+            const colors = { green: 'bg-green-500', blue: 'bg-blue-600', slate: 'bg-slate-800', "blue-light": 'bg-blue-400' };
+            return `
+                <div class="space-y-2">
+                    <div class="flex justify-between text-[11px] font-bold"><span>${label}</span><span>${percent}%</span></div>
+                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div class="${colors[color]} h-full w-[${percent}%]"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTrends() {
+            const list = document.getElementById('trends-list');
+            list.innerHTML = `
+                <li class="cursor-pointer group flex items-start gap-3"><div class="mt-1.5 w-1.5 h-1.5 rounded-full bg-green-500"></div><div><p class="text-xs font-bold group-hover:text-blue-600 text-slate-700 leading-tight">#InvestimentoESG</p><p class="text-[9px] text-green-600 mt-0.5">Alta de 40%</p></div></li>
+                <li class="cursor-pointer group flex items-start gap-3"><div class="mt-1.5 w-1.5 h-1.5 rounded-full bg-blue-500"></div><div><p class="text-xs font-bold group-hover:text-blue-600 text-slate-700 leading-tight">Logística Híbrida</p><p class="text-[9px] text-slate-400 mt-0.5">Alta demanda</p></div></li>
+            `;
+        }
+
+        window.onload = () => { render(); updateCartUI(); };
+    </script>
+</body>
+</html>
